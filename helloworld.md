@@ -1,10 +1,14 @@
-# 基于 gmq 实现最简单消息队列消费者和生产者
+## 基于 gmq 实现最简单消息队列消费者和生产者
 
 准备工作
-- 安装 Go stable 版本
-- 启动一个 Redis 实例
+- 安装 Go 最新 stable 版本
+- 安装 Redis 最新 stable 版本，并启动一个 Redis 实例
+- 安装 gmq 最新版本，终端中执行命令 `go get -u github.com/giant-stone/gmq@latest`
 
 
+新建一个 main.go 文件，内容为
+
+```
 package main
 
 import (
@@ -64,5 +68,12 @@ func main() {
 	glogging.Sugared.Debug("gmq server started")
 	select {}
 }
+```
 
-在 空目录下新建 main.go
+编译构建，终端中输入命令：
+
+    # macOS/Linux
+    go build -o hello.bin main.go
+
+    # windows 
+    go build -o hello.exe main.go
