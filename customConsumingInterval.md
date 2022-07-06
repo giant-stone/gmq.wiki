@@ -96,3 +96,9 @@ func main() {
 	select {}
 }
 ```
+
+注意：自定义消费速率是以 消费者进程+消费队列名 级别来控制。
+
+对于爬虫队列任务场景，以上设计应该满足 99% 以上场景。一个主机/容器分配一个公网 IP，运行一个消费者进程，限定消费特定队列一个工作协程(worker)
+
+    VM/container - WanIPAddress - queue - worker 
