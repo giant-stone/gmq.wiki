@@ -9,3 +9,4 @@
 - [自定义消费速率](customConsumingInterval)
 - [cron 类定时任务](cronjob)
 - [消息去重](uniqueMsg)
+- [信号处理](signals)
