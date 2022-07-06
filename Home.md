@@ -9,4 +9,6 @@ gmq 提供 Go 实现的实现简单易用分布式消息处理接口。
 
 ## 扩展功能
 
+- [自定义消费间隔/消费速率](customConsumingInterval)
 - [cron 类定时任务](cronjob)
+- [消息去重](uniqueMsg)
