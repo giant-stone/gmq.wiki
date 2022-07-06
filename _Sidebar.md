@@ -1,6 +1,7 @@
 **基本功能**
 
 - [hello world 例子](helloworld)
+- [消息状态和生命周期](lifecycleOfMsg)
 
 
 **扩展功能**
