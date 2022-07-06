@@ -72,8 +72,10 @@ func main() {
 
 编译构建，终端中输入命令：
 
+```sh
     # macOS/Linux
     go build -o hello.bin main.go
 
     # windows 
     go build -o hello.exe main.go
+```
