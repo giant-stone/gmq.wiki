@@ -9,19 +9,20 @@ kill -TERM <pid> # 关停队列消费者
 可结合 [giant-stone/go/gracequit](https://github.com/giant-stone/go/blob/master/gracequit/gracequit.go#L5) 包快速实现通用服务端进程信号处理
 
 ```go
-import (
-	"github.com/giant-stone/go/gracequit"
-)
+	import (
+		"github.com/giant-stone/go/gracequit"
+	)
 
-// ...
+	// ...
 	quitAfterSecs := 2
-	ctx := gracequit.New(
+	gq := gracequit.New(
 		"path/to/pid",
 		quitAfterSecs,
-	).Init()
-
+	)
+	gq.FuncCallBeforeQuit = myDeadwordsFunc
+	ctx := gq.Init()
 
 	srv := gmq.NewServer(ctx)
 
-// ...
+	// ...
 ```
