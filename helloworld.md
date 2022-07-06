@@ -8,7 +8,7 @@
 
 新建一个 main.go 文件，内容为
 
-```
+```go
 package main
 
 import (
