@@ -185,9 +185,9 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 		}
 		glogging.Sugared.Infof("extract details: %s\n, %+v\n", msgId, ms)
                 // 持久化
-		Persistence(ms)
+		err := persistence(ms)
 		if err != nil {
-			return &ErrCrawlIMDB{msgId, "json.Marshal", err.Error()}
+			return &ErrCrawlIMDB{msgId, "persistence", err.Error()}
 		}
 		return nil
 	}))
@@ -196,7 +196,36 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 	select {}
 }
 
-func Persistence(ms interface{}) {
+func persistence(ms interface{}) {
   // 
 }
 
+// 启动Client 和Server
+
+```go
+
+import (
+	"context"
+	"flag"
+
+	"github.com/giant-stone/gmq/demo/Crawl/impl"
+	"github.com/giant-stone/go/gutil"
+
+	"github.com/giant-stone/gmq/gmq"
+)
+
+func main() {
+	const defaultDsn = "redis://127.0.0.1:6379/14"
+	var dsn string
+	flag.StringVar(&dsn, "d", defaultDsn, "data source name of redis")
+	flag.Parse()
+	broker, err := gmq.NewBrokerRedis(dsn)
+	gutil.ExitOnErr(err)
+	impl.RunCrawlClient(context.Background(), broker)
+	ctx := context.Background()
+	impl.RunCrawlServer(ctx, broker)
+
+	select {}
+}
+
+```
