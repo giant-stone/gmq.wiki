@@ -37,6 +37,21 @@ const (
 
 ```go
 
+import (
+	"context"
+	"fmt"
+	"log"
+	"net/http"
+	"regexp"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/giant-stone/gmq/gmq"
+	"github.com/giant-stone/go/gutil"
+	"golang.org/x/net/html"
+)
+
 func RunCrawlClient(ctx context.Context) {
 	// 创建客户端
 	cli, err := gmq.NewClientFromBroker(broker)
@@ -105,6 +120,21 @@ func forEachNode(n *html.Node, next func(n *html.Node)) {
 ```go
 
 // 定义错误类型，gmq的服务器（消息处理）失败时，会在Broker（如redis）中写入错误信息，方便后续检查调试。
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"strings"
+	"time"
+
+	"github.com/ggt1024/dataparser/im/imdetail"
+	"github.com/giant-stone/go/glogging"
+
+	"github.com/giant-stone/gmq/gmq"
+)
+
 type ErrCrawlIMDB struct {
 	TopIdx string
 	Op     string
@@ -153,10 +183,9 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "imdetail.ParseDetail", err.Error()}
 		}
-		data, err := json.Marshal(ms)
-		glogging.Sugared.Infof("extract details: %s\n, %s\n", msgId, string(data))
+		glogging.Sugared.Infof("extract details: %s\n, %+v\n", msgId, ms)
                 // 持久化
-		Persistence(msgId, data)
+		Persistence(ms)
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "json.Marshal", err.Error()}
 		}
@@ -167,7 +196,7 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 	select {}
 }
 
-func Persistence(key string, data interface{}) {
+func Persistence(ms interface{}) {
   // 
 }
 
