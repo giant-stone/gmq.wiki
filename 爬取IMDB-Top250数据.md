@@ -10,19 +10,6 @@
 
 ### 爬取所有IMDB Top250电影的详情页
 
-首先确定客户端和服务器使用的queueName
-```go
-var queueName string
-
-func init() {
-	queueName = getCrawlQueue("IMDB")
-}
-
-func getCrawlQueue(site string) string {
-	return fmt.Sprintf("crawl%s", strings.Title(site))
-}
-```
-
 定义全局配置变量
 
 ```go
@@ -53,7 +40,15 @@ import (
 	"golang.org/x/net/html"
 )
 
-func RunCrawlClient(ctx context.Context) {
+const (
+	queueName        = "crawlIMDB"
+	IMDBPrefix       = "https://imdb.com"
+	Source           = "IMDB"
+	UniqIn           = 60 * 60 * 24 // seconds ， 防止重复入队
+	ProcessdInterval = 10           // seconds ， 处理间隔，避免IP被封
+)
+
+func RunCrawlClient(ctx context.Context, broker gmq.Broker) {
 	// 创建客户端
 	cli, err := gmq.NewClientFromBroker(broker)
 	gutil.ExitOnErr(err)
@@ -114,23 +109,21 @@ func forEachNode(n *html.Node, next func(n *html.Node)) {
 	}
 }
 
-
 ```
 
 ### 创建爬虫服务器
 ```go
-
-// 定义错误类型，gmq的服务器（消息处理）失败时，会在Broker（如redis）中写入错误信息，方便后续检查调试。
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
+	"net/url"
+	"regexp"
 	"strings"
 	"time"
 
-	"github.com/ggt1024/dataparser/im/imdetail"
 	"github.com/giant-stone/go/glogging"
 
 	"github.com/giant-stone/gmq/gmq"
@@ -154,7 +147,6 @@ func workIntervalFunc() time.Duration {
 func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	queueName := getCrawlQueue("IMDB")
 	srv := gmq.NewServer(ctx, broker, &gmq.Config{Logger: glogging.Sugared,
 		QueueCfgs: map[string]*gmq.QueueCfg{
 			// 队列名 - 队列配置
@@ -168,28 +160,29 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 
 	mux.Handle(queueName, gmq.HandlerFunc(func(ctx context.Context, msg gmq.IMsg) error {
 		msgId := msg.GetId()
-		url := strings.Split(string(msg.GetPayload()), ":")[1]
-		url = strings.Trim(url, "\{}" ")
+		link := strings.Split(string(msg.GetPayload()), ":")[1]
+		link = strings.Trim(link, "\"{} ")
 
-		resp, err := http.Get(IMDBPrefix + url)
+		resp, err := http.Get(IMDBPrefix + link)
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "http.Get", err.Error()}
 		}
-		defer resp.Body.Close()
 		buf, err := io.ReadAll(resp.Body)
+		resp.Body.Close()
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "http.Get", err.Error()}
 		}
-		ms := parseDetail(buf)
+		ms, err := parseDetail(buf)
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "parseDetail", err.Error()}
 		}
-		glogging.Sugared.Infof("extract details: %s\n, %+v\n", msgId, ms)
-                // 持久化
-		err := persistence(ms)
+		// 持久化
+		err = persistence(ms)
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "persistence", err.Error()}
 		}
+		title, year := ms.Title, ms.Year
+		log.Printf("%s: Title: %s, Year: %s", msgId, title, year)
 		return nil
 	}))
 
@@ -197,12 +190,31 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 	select {}
 }
 
-func parseDetail(but []byte) ms {
+type movie struct {
+	Title string
+	Year  string
+	// other field ...
 }
 
-func persistence(ms interface{}) {
-  // 
+var re = regexp.MustCompile(`<title>(.*)\((.*)\).*</title>`)
+
+func parseDetail(buf []byte) (*movie, error) {
+	tmp := re.FindStringSubmatch(string(buf))
+
+	title, err := url.PathUnescape(tmp[1])
+	if err != nil {
+		return nil, err
+	}
+	year := tmp[2]
+
+	return &movie{Title: title, Year: year}, nil
 }
+
+func persistence(ms *movie) error {
+	// 写入文件或数据库
+	return nil
+}
+```
 
 ## 启动Client 和Server
 
