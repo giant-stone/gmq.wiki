@@ -8,7 +8,7 @@
 - 安装 Redis 最新 stable 版本，并启动一个 Redis 实例
 - 安装 gmq 最新版本，终端中执行命令 `go get -u github.com/giant-stone/gmq@latest`
 
-## 爬取所有IMDB Top250电影的详情页
+### 爬取所有IMDB Top250电影的详情页
 
 首先确定客户端和服务器使用的queueName
 ```go
@@ -27,6 +27,7 @@ func getCrawlQueue(site string) string {
 
 ```go
 const (
+        queueName        = "crawlIMDB"
 	IMDBPrefix       = "https://imdb.com"
 	Source           = "IMDB"
 	UniqIn           = 60 * 60 * 24 // seconds ， 防止重复入队
@@ -179,9 +180,9 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 		if err != nil {
 			return &ErrCrawlIMDB{msgId, "http.Get", err.Error()}
 		}
-		ms, _, err := imdetail.ParseDetail(buf)
+		ms := parseDetail(buf)
 		if err != nil {
-			return &ErrCrawlIMDB{msgId, "imdetail.ParseDetail", err.Error()}
+			return &ErrCrawlIMDB{msgId, "parseDetail", err.Error()}
 		}
 		glogging.Sugared.Infof("extract details: %s\n, %+v\n", msgId, ms)
                 // 持久化
@@ -196,11 +197,14 @@ func RunCrawlServer(ctx context.Context, broker gmq.Broker) {
 	select {}
 }
 
+func parseDetail(but []byte) ms {
+}
+
 func persistence(ms interface{}) {
   // 
 }
 
-// 启动Client 和Server
+## 启动Client 和Server
 
 ```go
 
