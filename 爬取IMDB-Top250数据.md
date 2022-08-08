@@ -216,7 +216,7 @@ func persistence(ms *movie) error {
 }
 ```
 
-## 启动Client 和Server
+### 启动Client 和Server
 
 ```go
 
@@ -245,3 +245,11 @@ func main() {
 }
 
 ```
+运行后，client 的会在broker中添加消息
+
+<img width="1394" alt="截屏2022-08-08 16 01 30" src="https://user-images.githubusercontent.com/38523311/183370176-13bf25e4-4e3e-41fe-8bb1-407781aebfcb.png">
+
+srv会每隔10s爬取一次数据
+
+<img width="916" alt="截屏2022-08-08 16 02 34" src="https://user-images.githubusercontent.com/38523311/183370416-845c0e56-b8f5-4629-a03b-7c14ab27fa22.png">
+
