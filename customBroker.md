@@ -1,0 +1,1 @@
+参考源码根目录下 `brokeinrmemory.go` in memory broker（进程纯内存存储）实现。
