@@ -1,4 +1,4 @@
-可按需自定义实现 borker ，具体按需实现定义的接口
+可按需自定义实现 borker ，相关接口定义见 gmq/broker.go
 ```
 type Broker interface {
 	Close() error
@@ -28,6 +28,9 @@ type Broker interface {
 	SetClock(c Clock)
 }
 ```
+
+其中 Enqueue Dequeue GetStats DeleteAgo Fail Complete 几个接口必须实现，其他按需实现即可。
+
 
 源码根目录下 `brokeinrmemory.go` 为 in-memory broker（进程纯内存存储）实现。
 
